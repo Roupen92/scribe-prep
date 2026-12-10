@@ -23,15 +23,19 @@ clipboard reader can add captures, and only while capture is on.
   Once known, every later mention of these values is removed in every capture.
 - By shape: phone numbers (with extensions), emails, postal codes, street and unit addresses, valid BC
   PHNs, "Mr./Mrs. X", named relatives ("wife Maria"), ages over 89 (written 90+).
-- Names in plain prose with no label: a first name from a public list of ~20,000 names followed by a
-  capitalised surname ("Avery Marlow returned"). Eponyms (Wilson Disease, Ann Arbor), everyday-word names
-  (May, Will, Grace) and clinicians (Dr X, Attending: X, X, NP) are left alone.
-  Rebuild the list with `python3 scripts/build-names.py` from `data/first-names.txt`.
+- Names in plain prose with no label: a first name or nickname from a public list of ~21,000 names followed
+  by a capitalised surname ("Avery Marlow returned", "Saw Jake Peterson in clinic"), also right after
+  another capitalised word ("Met Sarah Mitchell"). Eponyms (Wilson Disease, Ann Arbor), everyday-word names
+  (May, Will, Grace, Mark, Ray, Gene) and clinicians (Dr X, Attending: X, X, NP) are left alone.
+  Rebuild the list with `python3 scripts/build-names.py` from `data/first-names.txt` and
+  `data/nicknames.csv` (nicknames from github.com/carltonnorthern/nicknames, Apache License 2.0). A nickname
+  that is also an English word is only used if it is on the short `WORD_NAMES_OK` list in that script.
 - Unknown names before a person verb: two capitalised words that are not English words, followed by
   "returned", "reports", "is"... ("Zenyra Vexwell returned"). English words come from the public-domain
   Webster's list in `data/english-words.txt` (`python3 scripts/build-words.py`).
-- A name that is not on the list, not labelled and not before such a verb can still be missed: check the
-  preview before pasting.
+- Can still be missed: a name that is not on the list, not labelled and not before such a verb; a first
+  name or surname on its own ("Quintero tolerated FOLFOX" before any label names the patient). Copy the
+  chart banner first so the name is learned, and check the preview before pasting.
 - OCR slips in labelled numbers (O for 0, l for 1) and Ontario version codes are handled.
 - A date equal to the date of birth is removed everywhere, even on a clinical line.
 - A line that mentions a birthday ("port placed 14-Mar-2025, on his birthday") is flagged in amber:

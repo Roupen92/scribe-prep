@@ -145,6 +145,22 @@ test("a prose name is removed even right after another capitalised word", () => 
   }
 });
 
+// 2026-12-10: common nicknames and short given names were not on the list ("Saw Jake Peterson" stayed).
+test("a nickname or short given name with a surname is removed with no label", () => {
+  const out = deidentify("Saw Jake Peterson in clinic. Spoke with Mike Donovan. Mary Kowalski called back. " +
+    "Met Bobby Tran today. Peter Novak in room 4.", extractIdentity(""), { today: TODAY }).text;
+  for (const leak of ["Jake", "Peterson", "Mike", "Donovan", "Mary", "Kowalski", "Bobby", "Tran", "Peter", "Novak"]) {
+    assert.ok(!out.includes(leak), `${leak} | ${out}`);
+  }
+  assert.ok(out.includes("in clinic") && out.includes("in room 4"), out);
+});
+
+test("nicknames that are everyday words do not eat clinical phrases", () => {
+  const text = "Mark Site before biopsy. Grace Period for refill. Ray Therapy planned. Frank Hematuria noted. " +
+    "Rose Bengal stain. Art Line placed. Gray Matter changes. Will Start FOLFOX. Gene Fusion detected. Gene Panel sent.";
+  assert.equal(deidentify(text, extractIdentity(""), { today: TODAY }).text, text);
+});
+
 test("eponyms, staging systems and clinicians in prose stay", () => {
   const text = "Wilson Disease excluded. Barrett Esophagus on scope. Ann Arbor stage IIA. Ewing Sarcoma family. " +
     "Mallory Weiss tear. Gail Model risk 2%. Lauren Classification intestinal. Will Start FOLFOX. " +

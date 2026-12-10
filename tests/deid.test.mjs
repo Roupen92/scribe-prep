@@ -133,6 +133,18 @@ test("a first and last name in plain prose is removed with no label around it", 
   assert.ok(out.includes("returned for chemotherapy") && out.includes("Hb 112"), out);
 });
 
+// 2026-12-10: a capitalised word just before the name ("Met", "Today") used to hide it.
+test("a prose name is removed even right after another capitalised word", () => {
+  const out = deidentify("Met Sarah Mitchell in clinic. Today Avery Marlow in clinic. Called Gurpreet Sandhu re results. " +
+    "Today Zenyra Vexwell returned. SEEN AVERY MARLOW TODAY.", extractIdentity(""), { today: TODAY }).text;
+  for (const leak of ["Sarah", "Mitchell", "Avery", "Marlow", "Gurpreet", "Sandhu", "Zenyra", "Vexwell", "AVERY", "MARLOW"]) {
+    assert.ok(!out.includes(leak), `${leak} | ${out}`);
+  }
+  for (const keep of ["Met [NAME] in clinic", "Today [NAME] in clinic", "Called [NAME] re results", "Today [NAME] returned"]) {
+    assert.ok(out.includes(keep), `${keep} | ${out}`);
+  }
+});
+
 test("eponyms, staging systems and clinicians in prose stay", () => {
   const text = "Wilson Disease excluded. Barrett Esophagus on scope. Ann Arbor stage IIA. Ewing Sarcoma family. " +
     "Mallory Weiss tear. Gail Model risk 2%. Lauren Classification intestinal. Will Start FOLFOX. " +

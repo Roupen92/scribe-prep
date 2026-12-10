@@ -236,9 +236,11 @@ const AFTER_NAME_STOP = new Set(("Disease Syndrome Sarcoma Lymphoma Leukemia Leu
 const AFTER_NAME_STOP_LC = new Set([...AFTER_NAME_STOP].map((w) => w.toLowerCase()));
 const EPONYM_PAIRS = new Set(["Mallory Weiss", "Stevens Johnson", "Ann Arbor", "Jackson Pratt"]);   // two-surname eponyms that start with a first name
 const CREDENTIAL_AFTER = /^[ \t]*,?[ \t]*\(?(?:MD|M\.D\.|DO|NP|RN|LPN|PA|PA-C|PhD|MBBS|MBChB|FRCPC|FRCSC|CCFP|RD|PharmD|MSW|SW|OT|PT|RT|Pharmacist|Physician|Resident|Fellow|Nurse|Surgeon|Oncologist)\b/;
-const PROSE_NAME = new RegExp(String.raw`(?<![\p{L}'’.-])(\p{Lu}\p{Ll}{2,})[ \t]+(\p{Lu}[\p{Ll}'’]+(?:-\p{Lu}[\p{Ll}'’]+)?)(?![\p{L}-])`, "gu");
+// The surname sits in a lookahead so each word gets its turn as a first name: in "Met Sarah Mitchell",
+// "Met Sarah" must not use up "Sarah" before "Sarah Mitchell" is tried.
+const PROSE_NAME = new RegExp(String.raw`(?<![\p{L}'’.-])(\p{Lu}\p{Ll}{2,})(?=([ \t]+)(\p{Lu}[\p{Ll}'’]+(?:-\p{Lu}[\p{Ll}'’]+)?)(?![\p{L}-]))`, "gu");
 
-const PROSE_NAME_CAPS = new RegExp(String.raw`(?<![\p{L}'’.-])(\p{Lu}{3,})[ \t]+(\p{Lu}[\p{Lu}'’]+(?:-\p{Lu}[\p{Lu}'’]+)?)(?![\p{L}-])`, "gu");
+const PROSE_NAME_CAPS = new RegExp(String.raw`(?<![\p{L}'’.-])(\p{Lu}{3,})(?=([ \t]+)(\p{Lu}[\p{Lu}'’]+(?:-\p{Lu}[\p{Lu}'’]+)?)(?![\p{L}-]))`, "gu");
 const title = (w) => w.split("-").map((x) => x[0] + x.slice(1).toLowerCase()).join("-");
 
 // Two capitalised words that are not English words, before a person verb: "Zenyra Vexwell returned".
@@ -251,9 +253,23 @@ function replaceProseNames(text, ignored) {
     const before = all.slice(Math.max(0, off - 40), off);
     return CLINICIAN_BEFORE.test(before) || /\b(?:Dr|Doctor|Prof)\.?\s*$/.test(before) ? m : "[NAME]";
   });
-  text = text.replace(PROSE_NAME_CAPS, (m, first, last, off, all) =>
-    (proseNameAt(title(first), title(last), m, off, all, ignored) ? "[NAME]" : m));
-  return text.replace(PROSE_NAME, (m, first, last, off, all) => (proseNameAt(first, last, m, off, all, ignored) ? "[NAME]" : m));
+  text = replacePairs(text, PROSE_NAME_CAPS, (first, last, m, off, all) => proseNameAt(title(first), title(last), m, off, all, ignored));
+  return replacePairs(text, PROSE_NAME, (first, last, m, off, all) => proseNameAt(first, last, m, off, all, ignored));
+}
+
+// Replace every "first last" pair the test accepts with [NAME]. Pairs may overlap while scanning;
+// once one is taken, a pair that starts inside it is skipped.
+function replacePairs(text, re, accept) {
+  let out = "", at = 0;
+  for (const mt of text.matchAll(re)) {
+    const [, first, gap, last] = mt, off = mt.index, end = off + first.length + gap.length + last.length;
+    if (off < at) continue;
+    const m = text.slice(off, end);
+    if (!accept(first, last, m, off, text)) continue;
+    out += text.slice(at, off) + "[NAME]";
+    at = end;
+  }
+  return out + text.slice(at);
 }
 
 // Is "first last" at this spot a person who is not a clinician, and not an eponym or everyday phrase?

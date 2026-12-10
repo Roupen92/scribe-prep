@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scribe Prep</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<header>
+  <h1>Scribe Prep</h1>
+  <span class="pill" title="Nothing leaves this computer, and nothing is saved to disk">On this computer only</span>
+</header>
+<main>
+  <button id="capture" class="primary wide">Start capture</button>
+  <p id="hint" class="muted">Then copy (⌘C) or screenshot to clipboard (⌘⌃⇧4) anything from the chart.</p>
+  <div id="notice" role="status"></div>
+
+  <section id="patient" aria-label="Current patient" hidden>
+    <div class="row"><h2 id="code"></h2><span class="spacer"></span><button id="new" class="small">New patient</button></div>
+    <p class="private"><span id="who"></span> <span class="muted">(shown only here)</span></p>
+    <button id="copy" class="primary wide">Copy for AI scribe</button>
+    <p id="removed" class="muted"></p>
+    <pre id="preview" aria-label="What the scribe will see"></pre>
+    <div class="row hide-row">
+      <input id="hide-text" aria-label="Text to hide" placeholder="Select text above, or type it">
+      <button id="hide" class="small">Hide</button>
+    </div>
+    <details open><summary>Identifiers found</summary><ul id="found" class="chips" aria-label="Identifiers found"></ul></details>
+    <details><summary>Captures</summary><ul id="items" class="items"></ul></details>
+    <details><summary>Put names back into the scribe's note</summary>
+      <textarea id="note" aria-label="Scribe note" placeholder="Paste the note from the scribe"></textarea>
+      <button id="restore" class="small">Put names back</button>
+      <textarea id="restored" aria-label="Note with names" readonly></textarea>
+      <button id="copy-restored" class="small">Copy note</button>
+    </details>
+  </section>
+  <section id="empty" class="muted" hidden>Next capture starts a new patient.</section>
+
+  <h2 class="sub">Patients</h2>
+  <ul id="patients" class="patients"></ul>
+  <p id="keep" class="muted"></p>
+</main>
+<script src="panel.js" type="module"></script>
+</body>
+</html>

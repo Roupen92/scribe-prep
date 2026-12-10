@@ -34,6 +34,8 @@ clipboard reader can add captures, and only while capture is on.
   preview before pasting.
 - OCR slips in labelled numbers (O for 0, l for 1) and Ontario version codes are handled.
 - A date equal to the date of birth is removed everywhere, even on a clinical line.
+- A line that mentions a birthday ("port placed 14-Mar-2025, on his birthday") is flagged in amber:
+  the date is kept for the scribe, but next to that word it gives the birth day away. Hide it if needed.
 - Kept on purpose: test and treatment dates, clinical numbers, clinicians' names (Dr. X).
 - The user can hide anything else (**Hide**). **Not a name** keeps a word from the next capture on:
   text already captured was cleaned when copied and the original is not kept.

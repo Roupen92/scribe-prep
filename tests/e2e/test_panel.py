@@ -39,6 +39,24 @@ def test_captures_become_one_coded_patient_and_copy_hides_identity(ext):
     assert "metastatic gastric adenocarcinoma" in copied
 
 
+def test_a_line_that_mentions_a_birthday_is_flagged_for_checking(ext):
+    page, sw = ext
+    add(sw, BANNER)
+    add(sw, "Port placed 2025-02-11, on his birthday. Tolerated well.")
+    expect(page.get_by_text(re.compile(r"^Check: 1 line mentions a birthday"))).to_be_visible()
+    preview = page.get_by_label("What the scribe will see")
+    expect(preview.locator("mark.flag", has_text="birthday")).to_be_visible()
+    expect(preview).to_contain_text("Port placed 2025-02-11")     # the procedure date itself is kept
+
+
+def test_no_birthday_flag_when_nothing_mentions_one(ext):
+    page, sw = ext
+    add(sw, BANNER)
+    add(sw, NOTE)
+    expect(page.get_by_label("What the scribe will see")).to_contain_text("CT CAP")
+    expect(page.get_by_text(re.compile(r"^Check: .*birthday"))).to_be_hidden()
+
+
 def test_a_different_phn_starts_a_new_patient_and_the_first_can_be_reopened(ext):
     page, sw = ext
     add(sw, BANNER)

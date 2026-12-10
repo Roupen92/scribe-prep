@@ -1,3 +1,5 @@
+import { BIRTHDAY, birthdayLines } from "./flags.js";
+
 const $ = (s) => document.querySelector(s);
 const send = (type, extra = {}) => chrome.runtime.sendMessage({ type, ...extra });
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -29,7 +31,11 @@ function render() {
   if (c) {
     $("#code").textContent = `Patient ${c.code}`;
     $("#who").textContent = [c.name || "Name not found yet", c.dob].filter(Boolean).join(" · ");
-    $("#preview").innerHTML = esc(c.text).replace(TAG, (m) => `<mark>${m}</mark>`);
+    $("#preview").innerHTML = esc(c.text).replace(TAG, (m) => `<mark>${m}</mark>`)
+      .replace(BIRTHDAY, (m) => `<mark class="flag" title="Check this line: next to a date, it can give the birth date away">${m}</mark>`);
+    const bday = birthdayLines(c.text).length;
+    $("#flags").textContent = bday ? `Check: ${bday} line${bday === 1 ? "" : "s"} mention${bday === 1 ? "s" : ""} a birthday. `
+      + "Next to a date, that gives the birth day away. Select it and press Hide if needed." : "";
     const PLURAL = { PATIENT: "patient names", NAME: "other names", DOB: "dates of birth", PHN: "PHNs", MRN: "MRNs", SSN: "SSNs",
       PHONE: "phones", EMAIL: "emails", ADDRESS: "addresses", "POSTAL CODE": "postal codes", HIDDEN: "hidden by you" };
     const plural = (k, n) => (n === 1 ? WORD[k] : PLURAL[k]);

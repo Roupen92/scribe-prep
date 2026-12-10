@@ -8,6 +8,7 @@ rm -rf dist && mkdir -p dist/stage
 cp -R extension dist/stage/scribe-prep-extension
 rm dist/stage/scribe-prep-extension/vendor/tesseract/tesseract-core-lstm.wasm.js \
    dist/stage/scribe-prep-extension/vendor/tesseract/tesseract-core-simd-lstm.wasm.js
+cp scripts/HOW-TO-INSTALL.txt dist/stage/scribe-prep-extension/
 find dist/stage -name .DS_Store -delete
 (cd dist/stage && zip -qr -9 ../scribe-prep-extension.zip scribe-prep-extension)
 rm -rf dist/stage

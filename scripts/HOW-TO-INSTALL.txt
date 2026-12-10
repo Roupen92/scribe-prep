@@ -1,0 +1,13 @@
+HOW TO INSTALL SCRIBE PREP IN CHROME
+
+Video (1 minute): https://drive.google.com/file/d/1_2-Hpir3xbIB7efkwHHWCnPoVbzXa6OW/view
+
+1. Unzip the download. You get a folder called "scribe-prep-extension" (this folder).
+   Keep it somewhere it will stay, like Documents. Chrome runs it from there.
+2. In Chrome, open:  chrome://extensions
+3. Turn on "Developer mode" (switch at the top right).
+4. Click "Load unpacked" (top left) and choose this "scribe-prep-extension" folder.
+5. Click the puzzle piece next to the address bar and pin Scribe Prep.
+6. Click the Scribe Prep icon to open the side panel, then press "Start capture".
+
+Prototype: check the preview before you paste into your scribe.
